@@ -30,9 +30,9 @@ def chercher(racines, seuil=SEUIL_DEFAUT, progres=None, limite=2000):
                         "taille": taille,
                         "installateur": nom.lower().endswith(EXT_INSTALLATEURS),
                     })
-                    if len(trouves) >= limite:
-                        break
             if progres:
                 progres("Recherche des gros fichiers…")
+            if len(trouves) >= limite:  # la limite arrête toute la recherche
+                break
     trouves.sort(key=lambda f: -f["taille"])
     return trouves

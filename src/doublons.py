@@ -8,10 +8,36 @@ Recherche en lecture seule ; l'envoi en corbeille passe par corbeille.py,
 apres choix explicite de l'utilisateur, et jamais toutes les copies d'un
 groupe (une copie est toujours conservee).
 """
-import hashlib, os
+import hashlib, os, re
 
-TAILLE_MIN = 1024 * 1024  # 1 Mo par defaut ; reglable dans l'interface
+# 100 Ko par defaut, comme Net Fab ; reglable dans l'interface (0 = tout).
+# L'ancien defaut a 1 Mo rendait invisibles la plupart des doublons
+# courants (documents, petites photos) : corrige le 2026-12-20 apres le
+# test reel de Fab (« les doublons, ca ne fonctionne pas »).
+TAILLE_MIN = 100 * 1024
 MAX_FICHIERS = 400000
+
+# Motifs de nom qui designent une copie plutot que l'original (repris de
+# la Cle-Conservation de Net Fab, le logiciel de Fab qui marche).
+_MOTIFS_COPIE = (r"\(\d+\)", r"[ _-]copie", r"[ _-]copy",
+                 r"^copie de", r"^copy of")
+
+
+def cle_conservation(chemin):
+    """Cle de tri d'un groupe : le premier fichier est celui a conserver.
+
+    D'abord les fichiers dont le nom ne dit pas « copie », puis le plus
+    ancien, puis le chemin le plus court — comme Net Fab. Avant ce tri,
+    l'ordre alphabetique gardait « photo - Copie.jpg » et proposait
+    l'original a la corbeille.
+    """
+    nom = os.path.basename(chemin).lower()
+    copie = 1 if any(re.search(m, nom) for m in _MOTIFS_COPIE) else 0
+    try:
+        ancien = os.path.getmtime(chemin)
+    except OSError:
+        ancien = 0
+    return (copie, ancien, len(chemin))
 
 
 def _empreinte(chemin, limite=None):
@@ -82,7 +108,10 @@ def chercher(racines, progres=None, taille_min=TAILLE_MIN):
                 if len(fichiers3) > 1:
                     groupes.append({
                         "taille": taille,
-                        "fichiers": sorted(fichiers3),
+                        # fichiers[0] = la copie a conserver (voir
+                        # cle_conservation) ; les suivantes sont les
+                        # doublons proposables a la corbeille.
+                        "fichiers": sorted(fichiers3, key=cle_conservation),
                         "recuperable": taille * (len(fichiers3) - 1),
                     })
         if progres:

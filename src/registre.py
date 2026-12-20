@@ -37,13 +37,23 @@ def _ruche(nom):
 
 
 def exe_de_commande(cmd):
-    """Extrait le chemin de l'executable d'une ligne de commande Run."""
+    """Extrait le chemin de l'executable d'une ligne de commande Run.
+
+    Piège réel corrigé le 2026-12-20 : sans guillemets, un chemin avec
+    espaces (« C:\\Program Files\\App\\app.exe /option ») était coupé au
+    premier espace -> « C:\\Program », introuvable -> l'entrée légitime
+    était signalée « orpheline » à tort. On coupe donc à la fin du
+    premier « .exe », qui termine le chemin dans les entrées Run.
+    """
     cmd = (cmd or "").strip()
     if not cmd:
         return ""
     if cmd.startswith('"'):
         fin = cmd.find('"', 1)
         return cmd[1:fin] if fin > 0 else ""
+    i = cmd.lower().find(".exe")
+    if i > 0:
+        return cmd[:i + 4]
     return cmd.split(" ")[0]
 
 
@@ -85,7 +95,7 @@ def analyser():
             with winreg.OpenKey(_ruche(ruche_nom), sous) as k:
                 for i in range(winreg.QueryInfoKey(k)[1]):
                     try:
-                        nom, valeur = winreg.EnumValue(k, i)[0], winreg.EnumValue(k, i)[1]
+                        nom, valeur, _type = winreg.EnumValue(k, i)
                     except OSError:
                         continue
                     exe = exe_de_commande(str(valeur))
@@ -160,6 +170,24 @@ def supprimer_element(element, dossier_sauvegarde, journal=None,
     return True, "Supprimé. Export de secours : %s" % sauvegarde
 
 
+def _supprimer_cle_recursive(ruche_const, chemin):
+    """Supprime une clé et ses sous-clés (DeleteKey seul échoue dès
+    qu'une clé de désinstallation a des sous-clés)."""
+    try:
+        with winreg.OpenKey(ruche_const, chemin, 0, winreg.KEY_ALL_ACCESS) as k:
+            while True:
+                try:
+                    sous = winreg.EnumKey(k, 0)
+                except OSError:
+                    break
+                if not _supprimer_cle_recursive(ruche_const, chemin + "\\" + sous):
+                    return False
+        winreg.DeleteKey(ruche_const, chemin)
+        return True
+    except OSError:
+        return False
+
+
 def _supprimer_reel(element):
     try:
         if element["type"] == "Démarrage orphelin":
@@ -167,7 +195,11 @@ def _supprimer_reel(element):
                                 winreg.KEY_SET_VALUE) as k:
                 winreg.DeleteValue(k, element["nom"])
         else:
-            winreg.DeleteKey(_ruche(element["ruche"]), element["cle"])
+            try:
+                winreg.DeleteKey(_ruche(element["ruche"]), element["cle"])
+            except OSError:
+                return _supprimer_cle_recursive(_ruche(element["ruche"]),
+                                                 element["cle"])
         return True
     except OSError:
         return False
