@@ -7,12 +7,14 @@
 # chez Fab un exe de 300 Ko (chargeur seul) qui refusait de demarrer
 # ("ordinal 380 introuvable") : le dossier onedir est bien plus fiable
 # contre ce type d'erreur de DLL.
+# v1.2.0 : le nouveau logo central est embarque comme donnee de l'exe
+# (logo-clipia-clean-ui.png a la racine des ressources PyInstaller).
 
 a = Analysis(
     ['src/clipia_clean.py'],
     pathex=['src'],
     binaries=[],
-    datas=[],
+    datas=[('app/logo-clipia-clean-ui.png', '.')],
     hiddenimports=[],
     hookspath=[],
     runtime_hooks=[],
@@ -29,7 +31,7 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=False,                  # UPX désactivé : source classique d'exe corrompu
+    upx=False,                  # UPX desactivé : source classique d'exe corrompu
     console=False,              # application fenetree, pas de console
     icon='app/clipiaclean.ico',
 )

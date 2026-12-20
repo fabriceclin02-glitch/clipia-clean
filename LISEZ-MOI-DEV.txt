@@ -1,0 +1,68 @@
+Clipia Clean — notes de fabrication (v1.2.0 design, 2026-12-20)
+
+LE PRODUIT
+  Application Python/Tkinter (src/, bibliotheque standard uniquement),
+  compilee par PyInstaller 6 en mode DOSSIER, empaquetee dans un
+  installateur NSIS unique : Setup-ClipiaClean.exe (icone = logo
+  Clipia Clean, options a cocher : raccourcis Bureau / menu Demarrer,
+  lancement a la fin). L'application installee est AUTONOME : aucun
+  Python requis chez l'utilisateur, aucun source visible, les raccourcis
+  pointent sur ClipiaClean.exe.
+  Design v1.2.0 : logo refait (app/creer-logo.py), affiche au centre de
+  l'accueil, embarque par PyInstaller, utilise comme icone et comme
+  visuel d'accueil/bandeau NSIS. Le moteur de nettoyage (moteur.py,
+  corbeille.py, gros_fichiers.py, registre.py) n'a pas ete modifie.
+  Ajout du 2026-12-20, sur ordre explicite de Fab : reparation des
+  doublons (src/doublons.py + onglet Doublons) — vrais dossiers connus
+  Windows, dossiers au choix, seuil reglable (defaut 100 Ko), tri de
+  conservation de Net Fab, affichage dans le thread principal. Voir
+  DESIGN-V1.2.0.md et tests/test_doublons.py (20 controles).
+  Audit complet des onglets (meme jour, ordre de Fab) : Gros fichiers
+  branche sur la meme liste de dossiers que Doublons (avant : tout le
+  dossier utilisateur, AppData compris) ; Registre : faux positifs sur
+  les chemins a espaces corriges (coupe au premier .exe), suppression
+  recursive des cles avec sous-cles, message clair quand Windows
+  refuse le point de restauration. tests/test_onglets.py (16
+  controles). Nettoyage de base non touche (moteur.py et corbeille.py
+  inchanges, empreintes verifiees).
+
+LA FABRICATION DE REFERENCE : GITHUB ACTIONS
+  La compilation se fait sur une machine Windows propre (runner
+  windows-latest), jamais sur un poste deja equipe : voir
+  .github/workflows/build.yml et README.md.
+    - Python 3.12 epingle (surtout pas la 3.14 : voir plus bas)
+    - pyinstaller>=6,<7 epingle
+    - verification automatique du paquet (exe + dossier _internal +
+      DLL Python + taille >= 5 Mo) puis TEST DE DEMARRAGE reel de l'exe
+    - NSIS (choco) compile installer/Setup-ClipiaClean.nsi
+    - l'installateur est publie en artefact telechargeable du run
+
+POURQUOI L'ANCIEN SCHEMA A ETE ABANDONNE (retours de test de Fab,
+2026-12-19, captures a l'appui) :
+  1) v1.0.0 compilee sur le poste de Fab (Python 3.14.2 installe) :
+     PyInstaller NON epingle + spec ancienne API (block_cipher) +
+     onefile avec UPX -> chargeur seul de 300 Ko, et au lancement
+     "L'ordinal 380 est introuvable dans la bibliotheque de liens
+     dynamiques ...\dist\ClipiaClean.exe" (conflit de DLL Python).
+  2) Installateur NSIS v1 (archive) : REFUSE par Fab — il telechargeait
+     Python 3.12 et affichait l'assistant Python par-dessus le Python
+     3.14.2 deja present, les raccourcis pointaient vers pythonw.exe,
+     et le dossier installe (~183 Ko) contenait les sources .py.
+  => Decisions : compilation en environnement controle (CI), installateur
+     SANS aucun composant Python, SANS pythonw, SANS sources installees.
+
+COMPILATION LOCALE DE SECOURS (poste Windows uniquement)
+  build_windows.bat : verifie Python 64 bits, installe PyInstaller 6
+  epingle, compile en mode dossier (ClipiaClean.spec : onedir, UPX
+  desactive, icone integree), puis verifie le resultat (exe present,
+  DLL Python a cote dans _internal, taille affichee, echec si < 2 Mo).
+  Ensuite seulement : makensis installer\Setup-ClipiaClean.nsi
+  (NSIS doit etre installe ; le script echoue si dist\ClipiaClean
+  n'existe pas).
+
+TESTS
+  python tests/test_clipia_clean.py -> 23 verifications (bac a sable).
+
+ARCHIVE
+  ancien-powershell/ : la premiere version PowerShell et l'ancien
+  lanceur depuis les sources, conserves pour l'historique, hors produit.

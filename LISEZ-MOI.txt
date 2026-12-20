@@ -1,1 +1,46 @@
-Clipia Clean 1.1.0 — voir le pack complet.
+CLIPIA CLEAN 1.2.0 — le nettoyeur leger de Clipia Studio
+==========================================================
+Dans l'esprit de Net Fab (le petit nettoyeur de Fab) : tres simple, tres
+petit, tres rapide, pour un usage quotidien. Habillage Clipia : noir
+profond, violet, cyan, orange. Le nouveau logo Clipia Clean est au centre
+de l'accueil ; pendant le travail, ses anneaux de scan tournent en
+couleurs RGB autour du logo.
+
+INSTALLATION
+------------
+Double-cliquez sur Setup-ClipiaClean.exe, cochez vos options
+(raccourci sur le bureau, raccourci dans le menu Demarrer, lancer
+Clipia Clean a la fin), cliquez sur Installer. Termine.
+
+Clipia Clean est une application autonome : elle n'a besoin de RIEN
+d'autre — aucun Python a installer, aucun autre programme. Elle
+s'installe dans votre dossier utilisateur (aucun droit administrateur
+requis) et se desinstalle proprement depuis les Parametres Windows
+(Applications) ou le menu Demarrer.
+
+Au premier lancement, Windows SmartScreen peut afficher un
+avertissement : le programme n'est pas signe par un editeur payant.
+Cliquez « Informations complementaires » puis « Executer quand meme ».
+
+FONCTIONS
+---------
+1) Nettoyage rapide : Analyser, cocher les categories, Nettoyer.
+   Temporaires utilisateur et Windows [admin], caches des navigateurs
+   Chrome / Edge / Firefox (les mots de passe, l'historique et les
+   cookies ne sont PAS touches), miniatures, journaux, cache de
+   Windows Update [admin].
+2) Doublons par contenu : les fichiers identiques sont regroupes ; une
+   copie est toujours conservee, les autres ne partent a la Corbeille
+   que si vous les selectionnez.
+3) Gros fichiers : pour repérer ce qui prend de la place ; rien n'est
+   coche par defaut.
+4) Registre (prudent) : analyse en lecture seule, deux signalements
+   verifiables seulement (desinstallation orpheline, demarrage vers un
+   fichier absent). Une suppression n'a lieu qu'apres creation d'un
+   point de restauration ET export .reg de la cle ; si l'export echoue,
+   rien n'est touche.
+
+Journal des operations : %LOCALAPPDATA%\ClipiaClean\journal.txt
+Sauvegardes du registre : %LOCALAPPDATA%\ClipiaClean\sauvegardes-registre
+
+Clipia Studio — TVA non applicable, art. 293 B du CGI.
