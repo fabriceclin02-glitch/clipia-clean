@@ -1,5 +1,5 @@
 ; ============================================================================
-; Clipia Clean 1.1.0 - Installateur Windows (NSIS)
+; Clipia Clean 1.2.0 - Installateur Windows (NSIS)
 ; Editeur : Clipia Studio
 ;
 ; Cet installateur empaquette l'APPLICATION COMPILEE (PyInstaller, dossier
@@ -24,7 +24,7 @@ SetCompressor /SOLID lzma
 !define SRCROOT ".."
 !define APPICON "${SRCROOT}\app\clipiaclean.ico"
 !define BUILDDIR "${SRCROOT}\dist\ClipiaClean"
-!define APPVERSION "1.1.0"
+!define APPVERSION "1.2.0"
 
 ; --- Identite ----------------------------------------------------------------
 Name "Clipia Clean"
@@ -33,7 +33,7 @@ InstallDir "$LOCALAPPDATA\Programs\ClipiaClean"
 RequestExecutionLevel user
 BrandingText "Clipia Studio"
 
-VIProductVersion "1.1.0.0"
+VIProductVersion "1.2.0.0"
 VIAddVersionKey "ProductName" "Clipia Clean"
 VIAddVersionKey "CompanyName" "Clipia Studio"
 VIAddVersionKey "FileDescription" "Installateur de Clipia Clean (Clipia Studio)"
@@ -44,6 +44,12 @@ VIAddVersionKey "LegalCopyright" "Clipia Studio"
 ; --- Interface (icone du fichier d'installation = logo Clipia Clean) ---------
 !define MUI_ICON "${APPICON}"
 !define MUI_UNICON "${APPICON}"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${SRCROOT}\app\installateur-bienvenue.bmp"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "${SRCROOT}\app\installateur-bienvenue.bmp"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_RIGHT
+!define MUI_HEADERIMAGE_BITMAP "${SRCROOT}\app\installateur-bandeau.bmp"
+!define MUI_HEADERIMAGE_UNBITMAP "${SRCROOT}\app\installateur-bandeau.bmp"
 !define MUI_ABORTWARNING
 
 !insertmacro MUI_PAGE_WELCOME
